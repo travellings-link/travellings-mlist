@@ -20,6 +20,11 @@ const tag = ref("");
 const status = ref("");
 const isOpen = defineModel();
 const issuesId = ref(undefined);
+// webs 新增的三个可维护字段：申请 Issue 编号、站长邮箱、连续自动巡查失败次数。
+// 都是可空列，留空即表示「没有 / 不设置」。
+const issue = ref("");
+const email = ref("");
+const refail = ref("");
 
 watch(isOpen, (opened) => {
     if (!opened) return;
@@ -32,6 +37,11 @@ watch(isOpen, (opened) => {
     status.value = val.status;
 
     issuesId.value = undefined;
+
+    // 三个新字段从站点数据回填；null 统一显示为空串，便于直接编辑。
+    issue.value = val.issue ?? "";
+    email.value = val.email ?? "";
+    refail.value = val.refail ?? "";
 });
 
 
@@ -58,7 +68,13 @@ const { t } = useI18n({
             updateSuccess: "更新成功",
             importFromIssue: "从 Issue 导入",
             importSuccess: "从 Issue (#{issue}) 成功导入站点 {id} 的新信息~",
-            importFailed: "未找到和站点 {id} 相关的“信息变更”Issue"
+            importFailed: "未找到和站点 {id} 相关的“信息变更”Issue",
+            issue: "申请 Issue 编号",
+            issuePlaceholder: "该站的申请收录 Issue 编号，留空表示没有",
+            email: "站长邮箱",
+            emailPlaceholder: "留空表示不设置",
+            refail: "连续巡查失败次数",
+            refailPlaceholder: "留空表示不设置"
         },
         en: {
             websiteName: "Website Name",
@@ -81,7 +97,13 @@ const { t } = useI18n({
             updateSuccess: "Update successfully",
             importFromIssue: "Import from Issue",
             importSuccess: "Successfully imported new data for site {id} from Issue #{issue}~",
-            importFailed: "No 'Information Change' Issue related to site {id} found"
+            importFailed: "No 'Information Change' Issue related to site {id} found",
+            issue: "Application Issue ID",
+            issuePlaceholder: "The Issue ID this site applied with; leave empty if none",
+            email: "Owner Email",
+            emailPlaceholder: "Leave empty for none",
+            refail: "Consecutive Check Failures",
+            refailPlaceholder: "Leave empty for none"
         }
     }
 });
@@ -100,8 +122,9 @@ const importFromIssue = async () => {
     const issues = await issuesApi();
     loadingIssues.value = false;
     let found = false;
-    for (const issue of issues) {
-        const issueData = issue.body.split("\n");
+    // 循环变量不能叫 issue：会遮蔽同名的 ref，导致导入的编号写不进字段
+    for (const entry of issues) {
+        const issueData = entry.body.split("\n");
         const issueId = parseInt(issueData[6]);
         if (issueId === id.value) {
             const issueDataName = issueData[14];
@@ -115,9 +138,12 @@ const importFromIssue = async () => {
             }
 
             found = true;
-            issuesId.value = issue.number;
+            issuesId.value = entry.number;
+            // 从 Issue 导入时把编号落进 issue 字段：这正是申请 Issue 本身，
+            // 不记下来就又要靠人去翻。
+            issue.value = entry.number;
             toast.success(t('importSuccess', {
-                issue: issue.number,
+                issue: entry.number,
                 id: id.value
             }));
             break;
@@ -158,7 +184,11 @@ const submit = async () => {
         link: url.value,
         tag: tag.value,
         status: status.value,
-        issuesId: issuesId.value
+        issuesId: issuesId.value,
+        // 留空表示清空该列；未改动时原样回传，避免被误清
+        issue: issue.value === "" ? null : issue.value,
+        email: email.value === "" ? null : email.value,
+        refail: refail.value === "" ? null : refail.value
     });
     loading.value = false;
     if (res) {
@@ -210,6 +240,20 @@ const submit = async () => {
                         value="go">
                 </div>
             </div>
+            <div class="row">
+                <div class="col-6">
+                    <label for="issue">{{ t('issue') }}:</label>
+                    <input type="number" min="1" class="form-control mb-3" id="issue" v-model="issue"
+                        :placeholder="t('issuePlaceholder')">
+                </div>
+                <div class="col-6">
+                    <label for="refail">{{ t('refail') }}:</label>
+                    <input type="number" min="0" class="form-control mb-3" id="refail" v-model="refail"
+                        :placeholder="t('refailPlaceholder')">
+                </div>
+            </div>
+            <label for="email">{{ t('email') }}:</label>
+            <input type="email" class="form-control mb-3" id="email" v-model="email" :placeholder="t('emailPlaceholder')">
             <div id="tagSel" class="mb-3">
                 {{ t('selectTag') }}:
                 <TransitionGroup name="tag-list">
