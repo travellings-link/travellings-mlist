@@ -59,7 +59,7 @@ const getIssues = async () => {
             link: websiteLink,
             status: "RUN",
             tag: "go",
-            // 这条 Issue 就是该站的申请收录 Issue，一并落库；
+            // 这条 Issue 就是该站对应的 Issue，一并落库；
             // issuesId 只用于添加后自动关闭 Issue，不写进 webs。
             issue: issuesID,
             issuesId: issuesID

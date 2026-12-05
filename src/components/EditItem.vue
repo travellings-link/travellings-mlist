@@ -20,7 +20,7 @@ const tag = ref("");
 const status = ref("");
 const isOpen = defineModel();
 const issuesId = ref(undefined);
-// webs 新增的三个可维护字段：申请 Issue 编号、站长邮箱、连续自动巡查失败次数。
+// webs 新增的三个可维护字段：对应 Issue 编号、站长邮箱、连续自动巡查失败次数。
 // 都是可空列，留空即表示「没有 / 不设置」。
 const issue = ref("");
 const email = ref("");
@@ -69,8 +69,8 @@ const { t } = useI18n({
             importFromIssue: "从 Issue 导入",
             importSuccess: "从 Issue (#{issue}) 成功导入站点 {id} 的新信息~",
             importFailed: "未找到和站点 {id} 相关的“信息变更”Issue",
-            issue: "申请 Issue 编号",
-            issuePlaceholder: "该站的申请收录 Issue 编号，留空表示没有",
+            issue: "对应 Issue 编号",
+            issuePlaceholder: "该站对应的 Issue 编号；留空表示站长不走 Issue 渠道",
             email: "站长邮箱",
             emailPlaceholder: "留空表示不设置",
             refail: "连续巡查失败次数",
@@ -98,8 +98,8 @@ const { t } = useI18n({
             importFromIssue: "Import from Issue",
             importSuccess: "Successfully imported new data for site {id} from Issue #{issue}~",
             importFailed: "No 'Information Change' Issue related to site {id} found",
-            issue: "Application Issue ID",
-            issuePlaceholder: "The Issue ID this site applied with; leave empty if none",
+            issue: "Linked Issue ID",
+            issuePlaceholder: "The Issue this site links to; leave empty if the owner does not use Issue",
             email: "Owner Email",
             emailPlaceholder: "Leave empty for none",
             refail: "Consecutive Check Failures",
