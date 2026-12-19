@@ -43,22 +43,38 @@ const issuesApi = async () => {
 }
 
 const websites = ref([]);
+const contentTypeTag = {
+    '技术类博客': 'go,blog,tech',
+    '生活类博客': 'go,blog,life',
+    '生活兼技术': 'go,blog,hybrid',
+    '论坛': 'go,normal',
+    '其它': 'go,normal'
+};
+
 const getIssues = async () => {
     loading.value = true;
 
     const res = await issuesApi();
 
     websites.value = res.map(item => {
-        const body = item.body;
-        const websiteData = body.split("\n");
-        const websiteName = websiteData[2];
-        const websiteLink = websiteData[6];
+        const body = item.body || "";
+        const lines = body.split(/\r?\n/);
+        const field = (title) => {
+            const i = lines.findIndex(l => l.trim() === title);
+            return i === -1 ? '' : (lines[i + 2] || '').trim();
+        };
+        const dropdown = (v) => (v === 'None' ? '' : v);
+        // 新模板使用 GitHub 表单的 ### 字段；旧模板没有标题时保留原来的行号兜底。
+        const websiteName = field('### 网站名称') || (lines[2] || '').trim();
+        const websiteLink = field('### 网站网址') || (lines[6] || '').trim();
+        const content = dropdown(field('### 内容方向'));
+        const tag = contentTypeTag[content] || 'go';
         const issuesID = item.number;
         return {
             name: websiteName,
             link: websiteLink,
             status: "RUN",
-            tag: "go",
+            tag,
             // 这条 Issue 就是该站对应的 Issue，一并落库；
             // issuesId 只用于添加后自动关闭 Issue，不写进 webs。
             issue: issuesID,
