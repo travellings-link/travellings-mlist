@@ -24,12 +24,12 @@ Author: [xuanzhi33](https://github.com/xuanzhi33)
 ## 调试
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 ## 部署
 
 ```bash
-pnpm build
+bun run build
 ```
